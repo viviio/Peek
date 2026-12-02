@@ -1,0 +1,143 @@
+name: Peek
+options:
+  bundleIdPrefix: app.peek
+  deploymentTarget:
+    iOS: "27.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  developmentLanguage: zh-Hans
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Automatic
+    CODE_SIGN_IDENTITY: "Apple Development"
+    DEVELOPMENT_TEAM: AH5ZY98M4G
+    TARGETED_DEVICE_FAMILY: "1"
+    IPHONEOS_DEPLOYMENT_TARGET: "27.0"
+targets:
+  Peek:
+    type: application
+    platform: iOS
+    sources:
+      - path: Peek
+        excludes:
+          - "**/*.md"
+      - path: Shared
+        excludes:
+          - "**/*.md"
+          - PeekActivityAttributes.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.peek.ah5zy98m4g
+        PRODUCT_NAME: Peek
+        INFOPLIST_FILE: Peek/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Peek/Peek.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_CFBundleDisplayName: PEEK
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSCameraUsageDescription: PEEK 使用相机拍摄需要理解的画面。
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
+    dependencies:
+      - target: ShareExtension
+        embed: true
+      - target: PeekIsland
+        embed: true
+      - target: PeekActivity
+        embed: true
+    scheme:
+      testTargets:
+        - PeekTests
+  ShareExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+        excludes:
+          - "**/*.md"
+      - path: Shared
+        excludes:
+          - "**/*.md"
+          - PeekActivityAttributes.swift
+      - path: Peek/Engines/Selection
+      - path: Peek/Engines/OCR
+      - path: Peek/Engines/AI
+      - path: Peek/Features/Capture/ImageCanvas.swift
+      - path: Peek/Design/PeekStyle.swift
+      - path: Peek/Engines/Action/IslandCenter.swift
+    dependencies:
+      - target: PeekActivity
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.peek.ah5zy98m4g.share
+        PRODUCT_NAME: ShareExtension
+        INFOPLIST_FILE: ShareExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ShareExtension/Share.entitlements
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        INFOPLIST_KEY_CFBundleDisplayName: PEEK
+  PeekActivity:
+    type: framework
+    platform: iOS
+    sources:
+      - path: Shared/PeekActivityAttributes.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.peek.ah5zy98m4g.activity
+        PRODUCT_NAME: PeekActivity
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+  PeekIsland:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PeekIsland
+        excludes:
+          - "**/*.md"
+    dependencies:
+      - target: PeekActivity
+        embed: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.peek.ah5zy98m4g.island
+        PRODUCT_NAME: PeekIsland
+        INFOPLIST_FILE: PeekIsland/Info.plist
+        GENERATE_INFOPLIST_FILE: YES
+        SKIP_INSTALL: YES
+        INFOPLIST_KEY_CFBundleDisplayName: PEEK
+  PeekTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: PeekTests
+        excludes:
+          - "**/*.md"
+    dependencies:
+      - target: Peek
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.peek.ah5zy98m4g.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Peek.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Peek"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  Peek:
+    build:
+      targets:
+        Peek: all
+        ShareExtension: all
+        PeekIsland: all
+        PeekActivity: all
+        PeekTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - PeekTests
